@@ -1,75 +1,91 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+import { Header } from '@/components/common/Header';
+import { CategoryList } from '@/components/food/CategoryList';
+import { RestaurantList } from '@/components/restaurant/RestaurantList';
+import React, { useEffect, useRef } from 'react';
+import { Animated, FlatList, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function HomeScreen() {
+  const glowAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    // Glowing animation without useNativeDriver
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(glowAnim, {
+          toValue: 1,
+          duration: 2000,
+          useNativeDriver: false,
+        }),
+        Animated.timing(glowAnim, {
+          toValue: 0,
+          duration: 2000,
+          useNativeDriver: false,
+        }),
+      ])
+    ).start();
+  }, []);
+
+  const glowOpacity = glowAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.3, 0.8],
+  });
+
+  // 🔥 MAIN FIX: Create header component for FlatList
+  const renderHeader = () => (
+    <View>
+      {/* Search Bar with Glow */}
+      {/* <View className="p-4">
+        <View className="shadow-2xl shadow-purple-500/50">
+          <SearchBar 
+            placeholder="Search for restaurants and food"
+            editable={false}
+            onPress={() => {}}
+          />
+        </View>
+      </View> */}
+      
+      {/* Categories with Neon Border */}
+      <View className="mb-6 border-t border-b border-purple-500/30 py-2">
+        <CategoryList />
+      </View>
+      
+      {/* Restaurants Header */}
+      <View className="px-4 border-l-4 border-purple-500 pl-4 mb-4">
+        {/* This is where RestaurantList header will be */}
+      </View>
+    </View>
+  );
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+    <SafeAreaView className="flex-1 bg-black">
+      {/* Animated Glow Background */}
+      <Animated.View 
+        className="absolute inset-0 bg-purple-900"
+        style={{ opacity: glowOpacity }}
+      />
+      
+      {/* Gradient Overlay */}
+      <View className="absolute inset-0 bg-gradient-to-b from-purple-900/50 via-black to-black" />
+      
+      {/* Content */}
+      <View className="flex-1">
+        <Header />
+        
+        {/* 🚀 FIXED: Replace ScrollView with FlatList */}
+        <FlatList
+          data={[1]} // Dummy data for single item
+          keyExtractor={() => 'main-content'}
+          renderItem={() => (
+            <View className="px-4 pb-6">
+              <RestaurantList />
+            </View>
+          )}
+          ListHeaderComponent={renderHeader}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ flexGrow: 1 }}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      </View>
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
